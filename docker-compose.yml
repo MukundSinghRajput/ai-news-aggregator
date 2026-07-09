@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ainews
+      POSTGRES_PASSWORD: ainews
+      POSTGRES_DB: ainews
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ainews -d ainews"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  app:
+    build: .
+    env_file:
+      - .env
+    environment:
+      # Reach Postgres via the compose network (overrides localhost from .env)
+      DATABASE_URL: postgresql+psycopg://ainews:ainews@db:5432/ainews
+      PROFILE_PATH: /app/profile.json
+    volumes:
+      # Edit interests without rebuilding the image
+      - ./profile.json:/app/profile.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    # Long-running scheduler (SCRAPE_INTERVAL_MINUTES from .env)
+    command: ["uv", "run", "--no-sync", "python", "main.py"]
+
+volumes:
+  pgdata:

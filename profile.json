@@ -1,0 +1,9 @@
+{
+  "name": "default",
+  "interests": {
+    "keywords": [],
+    "sources": ["openai", "claude", "grok", "youtube"],
+    "include_youtube": true,
+    "max_posts_per_run": 10
+  }
+}
